@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Register — UniFind</title>
+ <link rel="stylesheet" href="SE.css">
+</head>
+<body>
+<script>var t=localStorage.getItem("unifind-theme");if(t==="light")document.body.classList.add("light-mode");</script>
+<script src="storage.js"></script>
+
+<header>
+ <div class="topbar">
+ <a href="SE.html" class="sitename">
+ <div class="siteicon"></div>
+ <div class="sitetext">Uni<span>Find</span></div>
+ </a>
+ <nav id="mainNav">
+ <ul>
+ <li><a href="SE.html">Home</a></li>
+ <li><a href="lost.html">Report Lost</a></li>
+ <li><a href="Found.html">Report Found</a></li>
+ <li><a href="Search.html">Search</a></li>
+ <li><a href="report.html">Reports</a></li>
+ <li><a href="contact.html">Contact</a></li>
+ </ul>
+ </nav>
+ <button class="themebtn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+ <a href="login.html" class="loginbtn-top">Login</a>
+  <div class="menu-icon" onclick="document.getElementById('mainNav').classList.toggle('open')">
+ <span></span><span></span><span></span>
+ </div>
+ </div>
+</header>
+
+<div class="formpage">
+ <div class="formbox">
+ <h2>Create Account </h2>
+ <p class="sub">Join UniFind — University Lost & Found System</p>
+
+ <div class="msg msg-red" id="errBox">
+ <span></span> <span id="errText"></span>
+ </div>
+ <div class="msg msg-green" id="okBox">
+ <span></span> <span>Registration successful! Please login to continue.</span>
+ </div>
+
+ <div class="formrow">
+ <label>Full Name</label>
+ <input type="text" id="name" placeholder="e.g. Ahmed Ali">
+ </div>
+ <div class="formrow">
+ <label>Student Email</label>
+ <input type="email" id="email" placeholder="yourname@university.edu.pk">
+ </div>
+ <div class="formrow">
+ <label>Roll Number</label>
+ <input type="text" id="roll" placeholder="e.g. F21BSCS0123">
+ </div>
+ <div class="formrow">
+ <label>Password</label>
+ <input type="password" id="password" placeholder="Min. 6 characters">
+ </div>
+ <div class="formrow">
+ <label>Confirm Password</label>
+ <input type="password" id="confirm" placeholder="Re-enter password">
+ </div>
+
+ <button class="btn btn-yellow btn-wide" onclick="doRegister()" style="margin-bottom:16px;">
+ Create My Account
+ </button>
+
+ <p class="formfoot">
+ Already have an account? <a href="login.html">Login here</a>
+ </p>
+ </div>
+</div>
+
+<footer>
+ <div class="footbox">
+ <div class="footname">Uni<span>Find</span></div>
+ <p class="footcopy">© 2026 UniFind — University Lost & Found System.</p>
+ </div>
+</footer>
+
+<script>
+ function doRegister() {
+ var name = document.getElementById('name').value.trim();
+ var email = document.getElementById('email').value.trim();
+ var roll = document.getElementById('roll').value.trim();
+ var pass = document.getElementById('password').value.trim();
+ var confirm = document.getElementById('confirm').value.trim();
+
+ document.getElementById('errBox').classList.remove('show');
+ document.getElementById('okBox').classList.remove('show');
+
+ if (name == "" || email == "" || roll == "" || pass == "" || confirm == "") {
+ document.getElementById('errText').textContent = 'All fields are required.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (name.length < 3) {
+ document.getElementById('errText').textContent = 'Please enter your full name.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (!email.includes('@')) {
+ document.getElementById('errText').textContent = 'Please enter a valid email address.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (pass.length < 6) {
+ document.getElementById('errText').textContent = 'Password must be at least 6 characters.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (pass != confirm) {
+ document.getElementById('errText').textContent = 'Passwords do not match!';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ var result = unifindRegisterUser({ name: name, email: email, roll: roll, password: pass });
+
+ if (!result.ok) {
+ document.getElementById('errText').textContent = result.error;
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ document.getElementById('okBox').classList.add('show');
+ setTimeout(function() {
+ window.location.href = 'login.html';
+ }, 2000);
+ }
+</script>
+<script src="SE.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

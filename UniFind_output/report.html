@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — UniFind</title>
+  <link rel="stylesheet" href="SE.css">
+</head>
+<body>
+<script>var t=localStorage.getItem("unifind-theme");if(t==="light")document.body.classList.add("light-mode");</script>
+<script src="storage.js"></script>
+
+<header>
+  <div class="topbar">
+    <a href="SE.html" class="sitename">
+      <div class="siteicon"></div>
+      <div class="sitetext">Uni<span>Find</span></div>
+    </a>
+    <nav id="mainNav">
+      <ul>
+        <li><a href="SE.html">Home</a></li>
+        <li><a href="lost.html">Report Lost</a></li>
+        <li><a href="Found.html">Report Found</a></li>
+        <li><a href="Search.html">Search</a></li>
+        <li><a href="report.html" class="active">Reports</a></li>
+        <li><a href="contact.html">Contact</a></li>
+ </ul>
+    </nav>
+    <button class="themebtn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+ <a href="login.html" class="loginbtn-top">Login</a>
+     <div class="menu-icon" onclick="document.getElementById('mainNav').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<div class="report-header">
+  <div class="sectiontag">Analytics &amp; Data</div>
+  <h1 class="sectiontitle"> System Reports</h1>
+  <p class="sectionsub" style="margin: 0 auto 0;">Live overview of all lost &amp; found activity on campus.</p>
+</div>
+
+<div class="container" style="padding-top:40px;">
+
+  <!-- Summary Stats -->
+  <div class="report-stats" id="summaryStats">
+    <div class="stat-box">
+      <span class="stat-num" id="totalItems">0</span>
+      <span class="stat-label">Total Reports</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="totalLost">0</span>
+      <span class="stat-label">Lost Items</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="totalFound">0</span>
+      <span class="stat-label">Found Items</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="totalResolved">0</span>
+      <span class="stat-label">Resolved</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="totalPending">0</span>
+      <span class="stat-label">Pending</span>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <h4> Items by Category</h4>
+      <div id="categoryChart"></div>
+    </div>
+    <div class="chart-box">
+      <h4> Top Locations</h4>
+      <div id="locationChart"></div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="report-controls">
+    <select id="filterType" onchange="renderTable()">
+      <option value="all">All Types</option>
+      <option value="lost">Lost Only</option>
+      <option value="found">Found Only</option>
+    </select>
+    <select id="filterStatus" onchange="renderTable()">
+      <option value="all">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="resolved">Resolved</option>
+    </select>
+    <select id="filterCategory" onchange="renderTable()">
+      <option value="all">All Categories</option>
+      <option value="electronics">Electronics</option>
+      <option value="wallet">Wallet / Bag</option>
+      <option value="id card">ID Card</option>
+      <option value="books">Books</option>
+      <option value="glasses">Glasses</option>
+      <option value="keys">Keys</option>
+    </select>
+    <input type="date" id="filterFrom" onchange="renderTable()" title="From date">
+    <input type="date" id="filterTo"   onchange="renderTable()" title="To date">
+    <button class="btn btn-outline print-btn" onclick="window.print()"> Print Report</button>
+    <button class="btn btn-yellow" onclick="exportCSV()"> Export CSV</button>
+    <button class="btn btn-outline" onclick="resetFilters()" title="Clear all filters"> Reset</button>
+  </div>
+
+  <div class="report-table-wrap">
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Item Name</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Contact</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="reportTableBody"></tbody>
+    </table>
+    <div class="empty-report" id="emptyReport" style="display:none;">
+      <span></span>
+      <p>No records match the selected filters.</p>
+    </div>
+  </div>
+
+  <p style="font-size:0.82rem; color:var(--gray1); margin-bottom:8px;" id="tableCount"></p>
+
+</div>
+
+<footer>
+  <div class="footbox">
+    <div class="footname">Uni<span>Find</span></div>
+    <div class="footlinks">
+      <a href="SE.html">Home</a>
+      <a href="lost.html">Report Lost</a>
+      <a href="Found.html">Report Found</a>
+      <a href="Search.html">Search</a>
+      <a href="report.html">Reports</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <p class="footcopy">© 2026 UniFind — University Lost &amp; Found System.</p>
+  </div>
+</footer>
+
+<script>
+  var allData = unifindGetAllData();
+
+  var catIcons = {
+    electronics: "", wallet: "", "id card": "", books: "", glasses: "", keys: ""
+  };
+
+  function getFiltered() {
+    var type   = document.getElementById('filterType').value;
+    var status = document.getElementById('filterStatus').value;
+    var cat    = document.getElementById('filterCategory').value;
+    var from   = document.getElementById('filterFrom').value;
+    var to     = document.getElementById('filterTo').value;
+
+    return allData.filter(function(r) {
+      if (type   !== 'all' && r.type     !== type)   return false;
+      if (status !== 'all' && r.status   !== status) return false;
+      if (cat    !== 'all' && r.category !== cat)    return false;
+      if (from && r.date < from) return false;
+      if (to   && r.date > to)   return false;
+      return true;
+    });
+  }
+
+  function renderStats() {
+    var lost     = allData.filter(function(r){ return r.type   === 'lost';     }).length;
+    var found    = allData.filter(function(r){ return r.type   === 'found';    }).length;
+    var resolved = allData.filter(function(r){ return r.status === 'resolved'; }).length;
+    var pending  = allData.filter(function(r){ return r.status === 'pending';  }).length;
+    animCount('totalItems',    allData.length);
+    animCount('totalLost',     lost);
+    animCount('totalFound',    found);
+    animCount('totalResolved', resolved);
+    animCount('totalPending',  pending);
+  }
+
+  function animCount(id, target) {
+    var el   = document.getElementById(id);
+    var n    = 0;
+    var step = Math.max(1, Math.floor(target / 30));
+    var t    = setInterval(function() {
+      n = Math.min(n + step, target);
+      el.textContent = n;
+      if (n >= target) clearInterval(t);
+    }, 30);
+  }
+
+  function renderCategoryChart() {
+    var cats = {};
+    allData.forEach(function(r) {
+      cats[r.category] = (cats[r.category] || 0) + 1;
+    });
+    var vals   = Object.values(cats);
+    var max    = vals.length ? Math.max.apply(null, vals) : 1;
+    var colors = ['', 'green', 'red', '', 'green', 'red'];
+    var html   = '';
+    var entries = Object.keys(cats).map(function(k){ return [k, cats[k]]; });
+    entries.sort(function(a, b){ return b[1] - a[1]; });
+    entries.forEach(function(e, i) {
+      var label = (catIcons[e[0]] || '') + ' ' + capitalize(e[0]);
+      var pct   = Math.round((e[1] / max) * 100);
+      html += '<div class="bar-row">' +
+        '<span class="bar-label">' + label + '</span>' +
+        '<div class="bar-track"><div class="bar-fill ' + (colors[i % 6]) + '" style="width:0%" data-w="' + pct + '%"></div></div>' +
+        '<span class="bar-val">' + e[1] + '</span>' +
+        '</div>';
+    });
+    document.getElementById('categoryChart').innerHTML = html;
+    setTimeout(function() {
+      var bars = document.querySelectorAll('#categoryChart .bar-fill');
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].style.width = bars[i].dataset.w;
+      }
+    }, 100);
+  }
+
+  function renderLocationChart() {
+    var locs = {};
+    allData.forEach(function(r) {
+      locs[r.location] = (locs[r.location] || 0) + 1;
+    });
+    var entries = Object.keys(locs).map(function(k){ return [k, locs[k]]; });
+    entries.sort(function(a, b){ return b[1] - a[1]; });
+    entries = entries.slice(0, 6);
+    var max  = entries.length ? entries[0][1] : 1;
+    var html = '';
+    entries.forEach(function(e, i) {
+      var pct = Math.round((e[1] / max) * 100);
+      var c   = i % 2 === 0 ? '' : 'red';
+      html += '<div class="bar-row">' +
+        '<span class="bar-label" style="width:120px; font-size:0.78rem;">' + e[0].replace('University ', '') + '</span>' +
+        '<div class="bar-track"><div class="bar-fill ' + c + '" style="width:0%" data-w="' + pct + '%"></div></div>' +
+        '<span class="bar-val">' + e[1] + '</span>' +
+        '</div>';
+    });
+    document.getElementById('locationChart').innerHTML = html;
+    setTimeout(function() {
+      var bars = document.querySelectorAll('#locationChart .bar-fill');
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].style.width = bars[i].dataset.w;
+      }
+    }, 150);
+  }
+
+  function renderTable() {
+    var rows  = getFiltered();
+    var tbody = document.getElementById('reportTableBody');
+    var empty = document.getElementById('emptyReport');
+    var count = document.getElementById('tableCount');
+
+    if (rows.length === 0) {
+      tbody.innerHTML   = '';
+      empty.style.display = 'block';
+      count.textContent   = '';
+      return;
+    }
+    empty.style.display = 'none';
+    count.textContent   = 'Showing ' + rows.length + ' of ' + allData.length + ' records';
+
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r          = rows[i];
+      var typeBadge  = r.type === 'lost'
+        ? '<span class="badge badge-lost">Lost</span>'
+        : '<span class="badge badge-found">Found</span>';
+      var statusBadge = r.status === 'resolved'
+        ? '<span class="badge badge-resolved">Resolved</span>'
+        : '<span class="badge badge-pending">Pending</span>';
+      var icon    = catIcons[r.category] || '';
+      var dateFmt = new Date(r.date).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+      var delCell = unifindIsUserReport(r.id)
+        ? '<td><button class="carddelete" onclick="deleteRow(' + r.id + ', this)">🗑</button></td>'
+        : '<td></td>';
+      html += '<tr>' +
+        '<td style="color:var(--gray1);">'        + r.id + '</td>' +
+        '<td style="font-weight:600;">'            + r.name + '</td>' +
+        '<td>' + typeBadge   + '</td>' +
+        '<td><span class="cat-icon">' + icon + '</span>' + capitalize(r.category) + '</td>' +
+        '<td style="color:var(--gray2);"> '       + r.location + '</td>' +
+        '<td style="color:var(--gray2);"> '       + dateFmt    + '</td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td style="color:var(--yellow); font-size:0.82rem;">' + r.contact + '</td>' +
+        delCell +
+        '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function exportCSV() {
+    var rows   = getFiltered();
+    var header = ['ID','Item Name','Type','Category','Location','Date','Status','Contact'];
+    var lines  = [header.join(',')];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      lines.push([r.id, '"' + r.name + '"', r.type, r.category, '"' + r.location + '"', r.date, r.status, r.contact].join(','));
+    }
+    var blob = new Blob([lines.join('\n')], {type: 'text/csv'});
+    var a    = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = 'unifind-report-' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+  }
+
+  function deleteRow(id, btn) {
+    var row = btn.closest('tr');
+    var name = row ? row.cells[1].textContent : 'yeh report';
+    if (!confirm('"' + name + '" delete karna chahte hain?')) return;
+    var ok = unifindDeleteReport(id);
+    if (ok) {
+      allData = unifindGetAllData(); // refresh
+      if (row) {
+        row.style.transition = 'opacity 0.25s';
+        row.style.opacity = '0';
+        setTimeout(function() {
+          renderStats();
+          renderCategoryChart();
+          renderLocationChart();
+          renderTable();
+        }, 250);
+      }
+    } else {
+      alert('Delete nahi ho saki. Dobara try karein.');
+    }
+  }
+
+  function resetFilters() {
+    document.getElementById('filterType').value     = 'all';
+    document.getElementById('filterStatus').value   = 'all';
+    document.getElementById('filterCategory').value = 'all';
+    document.getElementById('filterFrom').value     = '';
+    document.getElementById('filterTo').value       = '';
+    renderTable();
+  }
+
+  /* Init */
+  renderStats();
+  renderCategoryChart();
+  renderLocationChart();
+  renderTable();
+</script>
+<script src="SE.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

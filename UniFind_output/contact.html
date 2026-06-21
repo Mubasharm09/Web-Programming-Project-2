@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Contact — UniFind</title>
+ <link rel="stylesheet" href="SE.css">
+</head>
+<body>
+<script>var t=localStorage.getItem("unifind-theme");if(t==="light")document.body.classList.add("light-mode");</script>
+<script src="storage.js"></script>
+
+<header>
+ <div class="topbar">
+ <a href="SE.html" class="sitename">
+ <div class="siteicon"></div>
+ <div class="sitetext">Uni<span>Find</span></div>
+ </a>
+ <nav id="mainNav">
+ <ul>
+ <li><a href="SE.html">Home</a></li>
+ <li><a href="lost.html">Report Lost</a></li>
+ <li><a href="Found.html">Report Found</a></li>
+ <li><a href="Search.html">Search</a></li>
+ <li><a href="contact.html" class="active">Contact</a></li>
+ </ul>
+ </nav>
+ <button class="themebtn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+ <a href="login.html" class="loginbtn-top">Login</a>
+  <div class="menu-icon" onclick="document.getElementById('mainNav').classList.toggle('open')">
+ <span></span><span></span><span></span>
+ </div>
+ </div>
+</header>
+
+<div class="container" style="min-height:85vh; display:flex; flex-direction:column; justify-content:center;">
+ <div style="text-align:center; margin-bottom:50px;">
+ <div class="sectiontag">We're Here to Help</div>
+ <h1 class="sectiontitle">Contact Us</h1>
+ <p class="sectionsub" style="margin: 0 auto;">Have a question, concern, or need assistance with a lost/found item? Reach out to our team.</p>
+ </div>
+
+ <div class="contactgrid">
+
+ <div>
+ <h3>Get In Touch</h3>
+ <p>Our lost & found office is available during university working hours. We typically respond within 24 hours.</p>
+
+ <div class="inforow">
+ <div class="infoico"></div>
+ <div class="infotxt">
+ <strong>Office Location</strong>
+ <span>Block A, Room 101, Main Admin Building</span>
+ </div>
+ </div>
+
+ <div class="inforow">
+ <div class="infoico"></div>
+ <div class="infotxt">
+ <strong>Phone</strong>
+ <span>+92-51-111-5555 ext. 210</span>
+ </div>
+ </div>
+
+ <div class="inforow">
+ <div class="infoico"></div>
+ <div class="infotxt">
+ <strong>Email</strong>
+ <span>lostandfound@university.edu.pk</span>
+ </div>
+ </div>
+
+ <div class="inforow">
+ <div class="infoico"></div>
+ <div class="infotxt">
+ <strong>Office Hours</strong>
+ <span>Mon–Fri: 9:00 AM – 5:00 PM</span>
+ </div>
+ </div>
+ </div>
+
+ <div class="formbox" style="padding: 36px;">
+ <div class="msg msg-red" id="errBox">
+ <span></span> <span id="errText"></span>
+ </div>
+ <div class="msg msg-green" id="okBox">
+ <span></span> <span>Message sent! We'll get back to you within 24 hours.</span>
+ </div>
+
+ <div class="formrow">
+ <label>Your Name *</label>
+ <input type="text" id="name" placeholder="e.g. Ahmed Ali">
+ </div>
+ <div class="formrow">
+ <label>Email Address *</label>
+ <input type="email" id="email" placeholder="yourname@university.edu.pk">
+ </div>
+ <div class="formrow">
+ <label>Subject *</label>
+ <select id="subject">
+ <option value="">-- Select Subject --</option>
+ <option>Inquiry about Lost Item</option>
+ <option>Inquiry about Found Item</option>
+ <option>Claim an Item</option>
+ <option>Technical Support</option>
+ <option>General Question</option>
+ <option>Other</option>
+ </select>
+ </div>
+ <div class="formrow">
+ <label>Message *</label>
+ <textarea id="message" data-maxchars="500" placeholder="Describe your query in detail..."></textarea>
+ </div>
+
+ <button class="btn btn-yellow btn-wide" onclick="sendMsg()">
+ Send Message
+ </button>
+ </div>
+
+ </div>
+</div>
+
+<footer>
+ <div class="footbox">
+ <div class="footname">Uni<span>Find</span></div>
+ <div class="footlinks">
+ <a href="SE.html">Home</a>
+ <a href="lost.html">Report Lost</a>
+ <a href="Found.html">Report Found</a>
+ <a href="Search.html">Search</a>
+ </div>
+ <p class="footcopy">© 2026 UniFind — University Lost & Found System.</p>
+ </div>
+</footer>
+
+<script>
+ function sendMsg() {
+ var name = document.getElementById('name').value.trim();
+ var email = document.getElementById('email').value.trim();
+ var subject = document.getElementById('subject').value;
+ var msg = document.getElementById('message').value.trim();
+
+ document.getElementById('errBox').classList.remove('show');
+ document.getElementById('okBox').classList.remove('show');
+
+ if (name == "" || email == "" || subject == "" || msg == "") {
+ document.getElementById('errText').textContent = 'Please fill in all required fields.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (!email.includes('@')) {
+ document.getElementById('errText').textContent = 'Please enter a valid email address.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (msg.length < 10) {
+ document.getElementById('errText').textContent = 'Please write a more detailed message.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ document.getElementById('okBox').classList.add('show');
+ document.getElementById('name').value = '';
+ document.getElementById('email').value = '';
+ document.getElementById('subject').value = '';
+ document.getElementById('message').value = '';
+ }
+</script>
+<script src="SE.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

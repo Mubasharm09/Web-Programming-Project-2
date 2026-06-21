@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Login — UniFind</title>
+ <link rel="stylesheet" href="SE.css">
+</head>
+<body>
+<script>var t=localStorage.getItem("unifind-theme");if(t==="light")document.body.classList.add("light-mode");</script>
+<script src="storage.js"></script>
+
+<header>
+ <div class="topbar">
+ <a href="SE.html" class="sitename">
+ <div class="siteicon"></div>
+ <div class="sitetext">Uni<span>Find</span></div>
+ </a>
+ <nav id="mainNav">
+ <ul>
+ <li><a href="SE.html">Home</a></li>
+ <li><a href="lost.html">Report Lost</a></li>
+ <li><a href="Found.html">Report Found</a></li>
+ <li><a href="Search.html">Search</a></li>
+ <li><a href="report.html">Reports</a></li>
+ <li><a href="contact.html">Contact</a></li>
+ </ul>
+ </nav>
+ <button class="themebtn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+ <a href="login.html" class="loginbtn-top active">Login</a>
+  <div class="menu-icon" onclick="document.getElementById('mainNav').classList.toggle('open')">
+ <span></span><span></span><span></span>
+ </div>
+ </div>
+</header>
+
+<div class="formpage">
+ <div class="formbox">
+ <h2>Welcome Back </h2>
+ <p class="sub">Login to your UniFind student account</p>
+
+ <div class="msg msg-red" id="errBox">
+ <span></span> <span id="errText">Invalid credentials. Please try again.</span>
+ </div>
+ <div class="msg msg-green" id="okBox">
+ <span></span> <span>Login successful! Redirecting...</span>
+ </div>
+
+ <div class="formrow">
+ <label>Email Address</label>
+ <input type="email" id="email" placeholder="yourname@university.edu.pk">
+ </div>
+ <div class="formrow">
+ <label>Password</label>
+ <input type="password" id="password" placeholder="Enter your password">
+ </div>
+
+ <button class="btn btn-yellow btn-wide" onclick="doLogin()" style="margin-bottom:16px;">
+ Login to Account
+ </button>
+
+ <p class="formfoot">
+ Don't have an account? <a href="Registration.html">Register here</a>
+ </p>
+ </div>
+</div>
+
+<footer>
+ <div class="footbox">
+ <div class="footname">Uni<span>Find</span></div>
+ <p class="footcopy">© 2026 UniFind — University Lost & Found System.</p>
+ </div>
+</footer>
+
+<script>
+ function doLogin() {
+ var email = document.getElementById('email').value.trim();
+ var pass = document.getElementById('password').value.trim();
+
+ document.getElementById('errBox').classList.remove('show');
+ document.getElementById('okBox').classList.remove('show');
+
+ if (email == "" || pass == "") {
+ document.getElementById('errText').textContent = 'Please fill in all fields.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (!email.includes('@')) {
+ document.getElementById('errText').textContent = 'Please enter a valid email address.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ if (pass.length < 6) {
+ document.getElementById('errText').textContent = 'Password must be at least 6 characters.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ var user = unifindLoginUser(email, pass);
+
+ if (!user) {
+ var exists = unifindFindUserByEmail(email);
+ document.getElementById('errText').textContent = exists
+ ? 'Incorrect password. Please try again.'
+ : 'No account found with this email. Please register first.';
+ document.getElementById('errBox').classList.add('show');
+ return;
+ }
+
+ document.getElementById('okBox').classList.add('show');
+ setTimeout(function() {
+ window.location.href = 'SE.html';
+ }, 1800);
+ }
+
+ document.addEventListener('keydown', function(e) {
+ if (e.key === 'Enter') doLogin();
+ });
+</script>
+<script src="SE.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

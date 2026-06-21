@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Search Items — UniFind</title>
+ <link rel="stylesheet" href="SE.css">
+</head>
+<body>
+<script>var t=localStorage.getItem("unifind-theme");if(t==="light")document.body.classList.add("light-mode");</script>
+<script src="storage.js"></script>
+
+<header>
+ <div class="topbar">
+ <a href="SE.html" class="sitename">
+ <div class="siteicon"></div>
+ <div class="sitetext">Uni<span>Find</span></div>
+ </a>
+ <nav id="mainNav">
+ <ul>
+ <li><a href="SE.html">Home</a></li>
+ <li><a href="lost.html">Report Lost</a></li>
+ <li><a href="Found.html">Report Found</a></li>
+ <li><a href="Search.html" class="active">Search</a></li>
+ <li><a href="report.html">Reports</a></li>
+ <li><a href="contact.html">Contact</a></li>
+ </ul>
+ </nav>
+ <button class="themebtn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>
+ <a href="login.html" class="loginbtn-top">Login</a>
+  <div class="menu-icon" onclick="document.getElementById('mainNav').classList.toggle('open')">
+ <span></span><span></span><span></span>
+ </div>
+ </div>
+</header>
+
+<div class="container" style="padding-bottom:0; text-align:center;">
+ <div class="sectiontag">Campus Database</div>
+ <h1 class="sectiontitle">Search Lost & Found Items</h1>
+ <p class="sectionsub" style="margin: 0 auto 0;">Browse all reported items on campus or search for something specific.</p>
+
+ <div class="searchbox">
+ <input type="text" id="searchInput" placeholder=" Search by name, location, or category..." oninput="filterItems()">
+ <button class="btn btn-yellow" onclick="filterItems()">Search</button>
+ <button class="btn btn-outline" id="clearSearchBtn" onclick="clearSearch()" title="Clear search" style="display:none; padding:13px 16px;">✕</button>
+ </div>
+ <p id="resultCount" style="font-size:0.82rem; color:var(--gray1); margin-bottom:0; min-height:1.2em;"></p>
+
+ <div class="filtertabs">
+ <button class="filtertab active" onclick="setFilter('all', this)">All Items</button>
+ <button class="filtertab" onclick="setFilter('lost', this)"> Lost Only</button>
+ <button class="filtertab" onclick="setFilter('found', this)"> Found Only</button>
+ <button class="filtertab" onclick="setFilter('electronics', this)"> Electronics</button>
+ <button class="filtertab" onclick="setFilter('id card', this)"> ID Cards</button>
+ <button class="filtertab" onclick="setFilter('wallet', this)"> Wallets</button>
+ <button class="filtertab" onclick="setFilter('books', this)"> Books</button>
+ </div>
+</div>
+
+<div class="container" style="padding-top:30px;">
+ <div class="cardgrid" id="itemsGrid"></div>
+
+ <div id="noResults" style="display:none; text-align:center; padding:60px 20px; color: var(--gray1);">
+ <div style="font-size:3rem; margin-bottom:12px;"></div>
+ <h3 style="font-family:'Syne',sans-serif; margin-bottom:8px;">No items found</h3>
+ <p>Try a different search term or report your lost item.</p>
+ <a href="lost.html" class="btn btn-yellow" style="margin-top:20px; display:inline-flex;"> Report Lost Item</a>
+ </div>
+</div>
+
+<section style="background: var(--altbg);">
+ <div class="container" style="text-align:center; padding:50px 40px;">
+ <h3 style="font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:12px;">Can't find your item?</h3>
+ <p style="color:var(--gray1); margin-bottom:24px;">File a report and we'll alert you if it gets turned in.</p>
+ <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+ <a href="lost.html" class="btn btn-red"> Report Lost Item</a>
+ <a href="contact.html" class="btn btn-outline"> Contact Support</a>
+ </div>
+ </div>
+</section>
+
+<footer>
+ <div class="footbox">
+ <div class="footname">Uni<span>Find</span></div>
+ <div class="footlinks">
+ <a href="SE.html">Home</a>
+ <a href="lost.html">Report Lost</a>
+ <a href="Found.html">Report Found</a>
+ <a href="contact.html">Contact</a>
+ </div>
+ <p class="footcopy">© 2026 UniFind — University Lost & Found System.</p>
+ </div>
+</footer>
+
+<script>
+ var currentFilter = 'all';
+
+ var catIcons = {
+   'electronics': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+   'wallet':      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/><circle cx="17" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>',
+   'bag':         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+   'id card':     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="12" y1="10" x2="18" y2="10"/><line x1="12" y1="14" x2="16" y2="14"/></svg>',
+   'books':       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+   'keys':        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L21 8l-3-3"/></svg>',
+   'glasses':     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15h4"/><path d="M2 9l4 6"/><path d="M22 9l-4 6"/></svg>',
+   'clothing':    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.86H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.86l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>',
+   'other':       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+ };
+
+ var catColors = {
+   'electronics': 'ico-blue',
+   'wallet':      'ico-green',
+   'bag':         'ico-red',
+   'id card':     'ico-blue',
+   'books':       'ico-gold',
+   'keys':        'ico-gold',
+   'glasses':     'ico-blue',
+   'clothing':    'ico-green',
+   'other':       'ico-red'
+ };
+
+ function getIcoClass(item) {
+   if (catColors[item.category]) return catColors[item.category];
+   if (item.type === 'lost') return 'ico-red';
+   return 'ico-green';
+ }
+
+ function getIcoSvg(item) {
+   return catIcons[item.category] || catIcons['other'];
+ }
+
+ function formatDate(d) {
+ try {
+ return new Date(d).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+ } catch (e) {
+ return d;
+ }
+ }
+
+ function capitalizeCat(s) {
+ return (s || '').charAt(0).toUpperCase() + (s || '').slice(1);
+ }
+
+ function renderCards() {
+ var data = unifindGetAllData();
+ var grid = document.getElementById('itemsGrid');
+ var html = '';
+
+ for (var i = 0; i < data.length; i++) {
+ var item = data[i];
+ var badgeClass = item.type === 'lost' ? 'badge-lost' : 'badge-found';
+ var badgeLabel = item.type === 'lost' ? 'Lost' : 'Found';
+ var linkText   = item.type === 'lost' ? 'Contact Owner' : 'Contact Finder';
+ var tags       = unifindBuildTags(item);
+ var isMyReport = unifindIsUserReport(item.id);
+
+ // delete button sirf user-submitted reports pe dikhao
+ var deleteBtn = isMyReport
+ ? '<button class="carddelete" onclick="deleteCard(' + item.id + ', this)" title="Delete my report">🗑 Delete</button>'
+ : '';
+
+ html += '<div class="card item-card" data-id="' + item.id + '" data-type="' + item.type + '" data-category="' + item.category + '" data-tags="' + tags + '">' +
+ '<span class="itembadge ' + badgeClass + '">' + badgeLabel + '</span>' +
+ (item.image
+ ? '<img class="cardimg" src="' + item.image + '" alt="' + item.name + '">'
+ : '<div class="cardico ' + getIcoClass(item) + '">' + getIcoSvg(item) + '</div>') +
+ '<h3>' + item.name + '</h3>' +
+ '<div class="itemmeta">' + item.location + ' &nbsp;|&nbsp; ' + formatDate(item.date) + '</div>' +
+ '<p>' + (item.description || ('Reported as ' + item.type + ' &mdash; ' + capitalizeCat(item.category) + '.')) + '</p>' +
+ '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">' +
+ '<a href="contact.html" class="cardlink">' + linkText + ' </a>' +
+ deleteBtn +
+ '</div>' +
+ '</div>';
+ }
+
+ grid.innerHTML = html;
+ }
+
+ function deleteCard(id, btn) {
+ var card = btn.closest('.item-card');
+ var itemName = card ? card.querySelector('h3').textContent : 'yeh item';
+ if (!confirm('"' + itemName + '" ko delete karna chahte hain?')) return;
+ var ok = unifindDeleteReport(id);
+ if (ok) {
+ if (card) {
+ card.style.transition = 'opacity 0.3s';
+ card.style.opacity = '0';
+ setTimeout(function() {
+ card.remove();
+ filterItems();
+ }, 300);
+ }
+ } else {
+ alert('Delete nahi ho saki. Dobara try karein.');
+ }
+ }
+
+ function setFilter(filter, btn) {
+ currentFilter = filter;
+
+ var tabs = document.querySelectorAll('.filtertab');
+ for (var i = 0; i < tabs.length; i++) {
+ tabs[i].classList.remove('active');
+ }
+ btn.classList.add('active');
+
+ filterItems();
+ }
+
+ function filterItems() {
+ var text  = document.getElementById('searchInput').value.toLowerCase().trim();
+ var cards = document.querySelectorAll('.item-card');
+ var count = 0;
+ var total = cards.length;
+
+ // show/hide clear button
+ var clearBtn = document.getElementById('clearSearchBtn');
+ if (clearBtn) clearBtn.style.display = text ? 'inline-flex' : 'none';
+
+ for (var i = 0; i < cards.length; i++) {
+ var c = cards[i];
+ var tags = c.dataset.tags || '';
+ var type = c.dataset.type || '';
+ var cat  = c.dataset.category || '';
+ var cardText = c.textContent.toLowerCase();
+
+ var matchText   = text == '' || cardText.includes(text) || tags.includes(text);
+ var matchFilter = currentFilter == 'all' || currentFilter == type || tags.includes(currentFilter) || cat.includes(currentFilter);
+
+ if (matchText && matchFilter) {
+ c.style.display = 'block';
+ count++;
+ } else {
+ c.style.display = 'none';
+ }
+ }
+
+ // result count line
+ var countEl = document.getElementById('resultCount');
+ if (countEl) {
+ if (text || currentFilter != 'all') {
+ countEl.textContent = count + ' of ' + total + ' item' + (total != 1 ? 's' : '') + ' shown';
+ } else {
+ countEl.textContent = total + ' item' + (total != 1 ? 's' : '') + ' in database';
+ }
+ }
+
+ if (count == 0) {
+ document.getElementById('noResults').style.display = 'block';
+ } else {
+ document.getElementById('noResults').style.display = 'none';
+ }
+ }
+
+ function clearSearch() {
+ document.getElementById('searchInput').value = '';
+ filterItems();
+ document.getElementById('searchInput').focus();
+ }
+
+ renderCards();
+ filterItems();
+</script>
+<script src="SE.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>
